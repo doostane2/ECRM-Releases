@@ -19,5 +19,5 @@ jobs:
           set -euo pipefail
           cd packages
           sha256sum -c SHA256SUMS.txt
-          gh release create v1.3.13 'ECRM.apk' SHA256SUMS.txt --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" --title 'ECRM – مدیریت مشتریان فروشگاه ابراهیمی 1.3.13' --notes 'چرخه یکپارچه اندازه‌گیری و نصب، برنامه کاری، هزینه نصب و اطلاعیه فروشگاه؛ نصب روی نسخه قبلی بدون حذف برنامه.' --latest
-          gh release view v1.3.13 --repo "${GITHUB_REPOSITORY}" --json tagName,isDraft,isPrerelease,assets,url
+          gh release create v1.3.14 'ECRM.apk' SHA256SUMS.txt --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" --title 'ECRM – مدیریت مشتریان فروشگاه ابراهیمی 1.3.14' --notes 'اصلاح تقویم شمسی، تاریخچه مراجعات، برآورد اجرت نصب، تعرفه‌ها و نمایش زمان ثبت؛ نصب روی نسخه قبلی بدون حذف برنامه.' --latest
+          gh release view v1.3.14 --repo "${GITHUB_REPOSITORY}" --json tagName,isDraft,isPrerelease,assets,url
