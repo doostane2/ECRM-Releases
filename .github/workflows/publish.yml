@@ -22,15 +22,15 @@ jobs:
           set -euo pipefail
           cd packages
           sha256sum -c SHA256SUMS.txt
-          echo '50d21429a0bbc5db4f10a071538de5bdecb044026bae90109f024b5c311dd9a7  ECRM.apk' | sha256sum -c -
-          if gh release view v1.4.3 --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft' > /tmp/ecrm_release_exists; then
+          echo 'e1c787e9e1cdb169ffebfea5a157e74cf975762573aaa4f11720b980526cbc81  ECRM.apk' | sha256sum -c -
+          if gh release view v1.4.4 --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft' > /tmp/ecrm_release_exists; then
             test "$(cat /tmp/ecrm_release_exists)" = true
-            gh release upload v1.4.3 ECRM.apk SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+            gh release upload v1.4.4 ECRM.apk SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create v1.4.3 ECRM.apk SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title 'ECRM – مدیریت مشتریان فروشگاه ابراهیمی 1.4.3' --notes 'نسخه ۱.۴.۳ (شماره ساخت ۵۲): نقش مستقل مشتری و نصاب برای شماره مشترک، نشان نصاب، انتخاب و حذف گروهی متن‌های آماده، جابه‌جایی، مرتب‌سازی و فیلتر محلی، و حفظ ترتیب دلخواه جداگانه برای هر حساب و گوشی. ابتدا گوشی میزبان و سپس سایر گوشی‌های ECRM را به‌روز کنید؛ پیش از ثبت شماره مشترک همه گوشی‌ها باید به این نسخه ارتقا یافته باشند. بدون حذف برنامه نصب کنید.'
+            gh release create v1.4.4 ECRM.apk SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title 'ECRM – مدیریت مشتریان فروشگاه ابراهیمی 1.4.4' --notes 'نسخه ۱.۴.۴ (شماره ساخت ۵۳): رفع خطای دریافت مخاطب دارای شماره مشترک با نصاب، بازیابی خودکار صف دریافت محلی، تفکیک وضعیت انتظار محلی از تداخل سرور، و اصلاح نشان کاتر با آیکون موجود در ارجاعات. به‌روزرسانی را روی برنامه نصب‌شده انجام دهید؛ سپس روی گوشی دوم همگام‌سازی کنید. بدون تغییر سرور یا ساختار دیتابیس.'
           fi
           mkdir -p /tmp/ecrm-release-check
-          gh release download v1.4.3 --repo "$GITHUB_REPOSITORY" --pattern ECRM.apk --pattern SHA256SUMS.txt --dir /tmp/ecrm-release-check
+          gh release download v1.4.4 --repo "$GITHUB_REPOSITORY" --pattern ECRM.apk --pattern SHA256SUMS.txt --dir /tmp/ecrm-release-check
           (cd /tmp/ecrm-release-check; sha256sum -c SHA256SUMS.txt; cmp ECRM.apk "$GITHUB_WORKSPACE/packages/ECRM.apk")
-          gh release edit v1.4.3 --repo "$GITHUB_REPOSITORY" --draft=false --latest
-          gh release view v1.4.3 --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,isPrerelease,assets,url
+          gh release edit v1.4.4 --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          gh release view v1.4.4 --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,isPrerelease,assets,url
