@@ -6,6 +6,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: ecrm-public-release
+  cancel-in-progress: false
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -19,6 +22,15 @@ jobs:
           set -euo pipefail
           cd packages
           sha256sum -c SHA256SUMS.txt
-          gh release upload v1.4.0 'ECRM.apk' SHA256SUMS.txt --repo "${GITHUB_REPOSITORY}" --clobber
-          gh release edit v1.4.0 --repo "${GITHUB_REPOSITORY}" --notes 'نسخه رسمی عمومی؛ شامل آمار نصب و درآمد، بهبود نمایش متراژ و مدیریت ارجاعات. اصلاح نمایش شماره نسخه (شماره ساخت 49). نصب روی نسخه قبلی بدون حذف برنامه.' --latest
-          gh release view v1.4.0 --repo "${GITHUB_REPOSITORY}" --json tagName,isDraft,isPrerelease,assets,url
+          echo 'd3f496cbc9c87ce7573bf7aaeec4b7973fff2439ef3e8cc09ad9cf4fb06b6446  ECRM.apk' | sha256sum -c -
+          if gh release view v1.4.1 --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft' > /tmp/ecrm_release_exists; then
+            test "$(cat /tmp/ecrm_release_exists)" = true
+            gh release upload v1.4.1 ECRM.apk SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create v1.4.1 ECRM.apk SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title 'ECRM – مدیریت مشتریان فروشگاه ابراهیمی 1.4.1' --notes 'نسخه اضطراری ۱.۴.۱ (شماره ساخت ۵۰): رفع خطای ثبت سوابق پیامک نظرسنجی، جلوگیری از درخواست‌های تکراری ناموفق، کاهش درخواست‌های غیرضروری و حفظ اطلاعات و ارتباطات قبلی. نصب روی نسخه نصب‌شده، بدون حذف برنامه.'
+          fi
+          mkdir -p /tmp/ecrm-release-check
+          gh release download v1.4.1 --repo "$GITHUB_REPOSITORY" --pattern ECRM.apk --pattern SHA256SUMS.txt --dir /tmp/ecrm-release-check
+          (cd /tmp/ecrm-release-check; sha256sum -c SHA256SUMS.txt; cmp ECRM.apk "$GITHUB_WORKSPACE/packages/ECRM.apk")
+          gh release edit v1.4.1 --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          gh release view v1.4.1 --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,isPrerelease,assets,url
