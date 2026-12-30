@@ -1,0 +1,27 @@
+name: Publish ECRM 1.5.2 prerelease
+on:
+  push:
+    branches: [preview-1.5.2]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify signed package and publish prerelease only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd packages
+          sha256sum -c SHA256SUMS.txt
+          echo 'be8f3786bd00a61c70dbe6122980976344f7377ed539a1b574a19d805dc1f2ee  ECRM.apk' | sha256sum -c -
+          previous=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          gh release create v1.5.2 ECRM.apk SHA256SUMS.txt --target "$GITHUB_SHA" --draft --prerelease --title 'ECRM 1.5.2 پیش‌انتشار' --notes 'ساخت ۵۶ برای آزمایش. نوار ابزار ثابت، اصلاح پنجره انتخاب گیرندگان، تب‌های یکپارچه پیام‌ها، تفکیک سوابق زمان‌بندی و بهبود چیدمان. برای ارتقا نسخه قبلی را حذف نکنید.'
+          gh release download v1.5.2 --dir "$RUNNER_TEMP/check" --pattern ECRM.apk
+          cmp ECRM.apk "$RUNNER_TEMP/check/ECRM.apk"
+          gh release edit v1.5.2 --draft=false --prerelease --latest=false
+          gh release view v1.5.2 --json tagName,isDraft,isPrerelease,assets,url
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "$previous"
+          echo "Stable release unchanged: $previous"
